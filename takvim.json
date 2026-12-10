@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-10T19:25:00+03:00",
+  "version": 2,
+  "updatedAt": "2026-12-10T16:35:20.674Z",
   "latestApp": {
     "enabled": true,
     "versionCode": 4,
@@ -27,5 +27,29 @@
   },
   "deletedIds": [],
   "overrides": {},
-  "added": []
+  "added": [
+    {
+      "shortName": "Kar Tatili",
+      "name": "Kar Tatili",
+      "category": "okul",
+      "categoryLabel": "Okul Tatili",
+      "icon": "snowflake",
+      "accent": "#0EA5E9",
+      "accentSoft": "rgba(14, 165, 233, 0.14)",
+      "gradient": "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
+      "startIso": "2026-12-10T23:59:00+03:00",
+      "endIso": "2026-12-11T23:59:59+03:00",
+      "dateLabel": "10 Aralık Perşembe – 11 Aralık Cuma",
+      "shortDate": "10 Ara – 11 Ara 2026",
+      "durationLabel": "1 Gün Tatil",
+      "schoolDaysOff": 1,
+      "totalDaysOff": 1,
+      "overlapBadge": "Yeni MEB / Valilik Tatili",
+      "note": "",
+      "tips": [
+        "Güncel MEB duyurularını takip etmeyi unutma."
+      ],
+      "id": "custom-1796920516778"
+    }
+  ]
 }
