@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-10T19:05:00+03:00",
+  "announcement": {
+    "enabled": false,
+    "level": "info",
+    "badge": "MEB DUYURUSU",
+    "title": "",
+    "message": "",
+    "dateLabel": "",
+    "linkUrl": "",
+    "linkText": "Detayı Gör"
+  },
+  "schoolYear": {
+    "title": "2026–2027 Eğitim Öğretim Yılı",
+    "startIso": "2026-09-14T08:30:00+03:00",
+    "endIso": "2027-06-25T12:00:00+03:00",
+    "startLabel": "14 Eylül 2026 Pazartesi",
+    "endLabel": "25 Haziran 2027 Cuma"
+  },
+  "deletedIds": [],
+  "overrides": {},
+  "added": []
+}

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaç Gün Kaldı — Canlı Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg: #0f1324;
+      --card: #171c36;
+      --card-2: #1f2648;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #a6b0cf;
+      --primary: #ff5f48;
+      --primary-2: #ff9f1c;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 14px 60px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .head {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .head h1 { margin: 0; font-size: 22px; }
+    .head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; color: #fff; background: #2d3663; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .btn-ok { background: var(--ok); }
+    .btn-danger { background: var(--danger); }
+    .btn-warn { background: var(--warn); color: #111827; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .status-bar {
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px;
+      display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-bar.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .status-bar.info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .holiday-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-bottom: 8px;
+    }
+    .holiday-item.deleted { opacity: 0.48; }
+    .holiday-title { font-weight: 700; font-size: 14.5px; }
+    .holiday-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 159, 28, 0.18); color: #fbbf24; margin-left: 6px;
+    }
+    .pill.custom { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .pill.edited { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .pill.del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .switch-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 0; font-weight: 700; font-size: 14px;
+    }
+    .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .sticky-pub {
+      position: sticky; bottom: 12px; z-index: 20;
+      background: rgba(23, 28, 54, 0.94); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 95, 72, 0.45); border-radius: 16px; padding: 12px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Kaç Gün Kaldı — Canlı Yönetim Paneli</h1>
+      <p>MEB Duyurusu, Tatil Ekleme / Silme / Süre Güncelleme (GitHub Pages)</p>
+    </div>
+    <button class="btn-sm" type="button" onclick="loadFromGitHub()">Veriyi Yenile</button>
+  </div>
+
+  <div id="status" class="status-bar"></div>
+
+  <!-- GitHub Bağlantı Ayarları -->
+  <div class="card">
+    <h2>GitHub Bağlantısı</h2>
+    <div class="grid-3">
+      <label>GitHub Kullanıcı Adı
+        <input id="gh-owner" value="emrylmz1009-pixel" />
+      </label>
+      <label>Repo Adı
+        <input id="gh-repo" value="tatil-sayaci-data" />
+      </label>
+      <label>Fine-Grained Token (Sadece tarayıcında saklanır)
+        <input id="gh-token" type="password" placeholder="github_pat_..." />
+      </label>
+    </div>
+    <div class="row-actions">
+      <button type="button" onclick="saveCreds(); loadFromGitHub();">Bağlan &amp; Veriyi Yükle</button>
+    </div>
+  </div>
+
+  <!-- Canlı MEB Duyurusu -->
+  <div class="card">
+    <h2>Canlı MEB Duyurusu</h2>
+    <div class="switch-row">
+      <input type="checkbox" id="ann-enabled" />
+      <span>Duyuruyu Uygulamada Canlı Göster</span>
+    </div>
+    <div class="grid-3" style="margin-top:8px;">
+      <label>Önem Seviyesi
+        <select id="ann-level">
+          <option value="info">Bilgi (Mavi)</option>
+          <option value="warning">Uyarı (Turuncu)</option>
+          <option value="urgent">Acil / Son Dakika (Kırmızı)</option>
+        </select>
+      </label>
+      <label>Üst Rozet
+        <input id="ann-badge" placeholder="MEB DUYURUSU" value="MEB DUYURUSU" />
+      </label>
+      <label>Duyuru Tarihi / Saati (isteğe bağlı)
+        <input id="ann-date" placeholder="Örn. 10 Aralık 2026" />
+      </label>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <label>Duyuru Başlığı
+        <input id="ann-title" placeholder="Örn. Olumsuz Hava Koşulları Nedeniyle Tatil" />
+      </label>
+      <label>Dış Link (isteğe bağlı)
+        <input id="ann-link" placeholder="https://www.meb.gov.tr/..." />
+      </label>
+    </div>
+    <label style="margin-top:10px;">Duyuru Mesajı
+      <textarea id="ann-msg" placeholder="Öğrencilere ve velilere gösterilecek duyuru metni..."></textarea>
+    </label>
+  </div>
+
+  <!-- Tatil Listesi Yönetimi -->
+  <div class="card">
+    <h2>
+      <span>Tatiller &amp; Süre Yönetimi</span>
+      <button class="btn-ok btn-sm" type="button" onclick="openAddModal()">+ Yeni Tatil Ekle</button>
+    </h2>
+    <div id="holidays-container"></div>
+  </div>
+
+  <div class="sticky-pub">
+    <div style="font-size:13px; color:var(--muted);">
+      Değişiklikleri yaptıktan sonra yayınlayın (~15–60 sn içinde uygulamalara yansır).
+    </div>
+    <button class="btn-primary" type="button" onclick="publishToGitHub()">Canlı Yayınla (GitHub'a Kaydet)</button>
+  </div>
+</div>
+
+<!-- Tatil Düzenleme / Ekleme Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <h3 id="modal-title">Tatili Düzenle</h3>
+    <div class="grid-2">
+      <label>Tatil Adı (Tam)
+        <input id="m-name" placeholder="Örn. Kar Tatili" />
+      </label>
+      <label>Kısa Ad (Widget / Sekme)
+        <input id="m-short" placeholder="Örn. Kar Tatili" />
+      </label>
+      <label>Kategori
+        <select id="m-cat">
+          <option value="okul">Okul Tatili</option>
+          <option value="resmi">Resmî / Dinî Bayram</option>
+          <option value="yaz">Yaz Tatili</option>
+        </select>
+      </label>
+      <label>İkon
+        <select id="m-icon">
+          <option value="snowflake">Kar / Kış</option>
+          <option value="sparkle">Yıldız / Duyuru</option>
+          <option value="flag">Bayrak</option>
+          <option value="leaf">Yaprak</option>
+          <option value="blossom">Çiçek</option>
+          <option value="moon">Hilal</option>
+          <option value="balloon">Balon</option>
+          <option value="star">Yıldız</option>
+          <option value="torch">Meşale</option>
+          <option value="sun">Güneş</option>
+        </select>
+      </label>
+      <label>Başlangıç Tarihi &amp; Saati
+        <input id="m-start" type="datetime-local" />
+      </label>
+      <label>Bitiş Tarihi &amp; Saati
+        <input id="m-end" type="datetime-local" />
+      </label>
+      <label>Okul Günü Sayısı (isteğe bağlı)
+        <input id="m-schooldays" type="number" step="0.5" min="0" />
+      </label>
+      <label>Üst Çakışma / Süre Rozeti
+        <input id="m-overlap" placeholder="Örn. Valilik / MEB kararıyla 2 gün" />
+      </label>
+    </div>
+    <label style="margin-top:10px;">Açıklama / Not
+      <textarea id="m-note" placeholder="Tatil detayı ve açıklaması..."></textarea>
+    </label>
+    <div class="row-actions" style="justify-content:flex-end;">
+      <button type="button" onclick="closeModal()">Vazgeç</button>
+      <button class="btn-primary" type="button" onclick="saveModal()">Uygula</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE_HOLIDAYS = [
+  { id:"cumhuriyet", shortName:"29 Ekim", name:"Cumhuriyet Bayramı", category:"resmi", categoryLabel:"Resmî Bayram", icon:"flag", accent:"#EF4444", accentSoft:"rgba(239, 68, 68, 0.14)", gradient:"linear-gradient(135deg, #EF4444 0%, #FB7185 100%)", startIso:"2026-10-28T13:00:00+03:00", endIso:"2026-10-29T23:59:59+03:00", dateLabel:"28 Ekim Çarşamba (13.00+) – 29 Ekim Perşembe", shortDate:"28–29 Ekim 2026", durationLabel:"1,5 Gün Tatil", schoolDaysOff:1.5, totalDaysOff:1.5, overlapBadge:"28 Ekim 13.00'ten itibaren yarım gün", note:"28 Ekim 2026 Çarşamba saat 13.00'ten itibaren yarım gün, 29 Ekim 2026 Perşembe ise tam gün resmî tatildir." },
+  { id:"ara-tatil-1", shortName:"1. Ara Tatil", name:"Birinci Dönem Ara Tatili", category:"okul", categoryLabel:"Okul Tatili", icon:"leaf", accent:"#F97316", accentSoft:"rgba(249, 115, 22, 0.14)", gradient:"linear-gradient(135deg, #F97316 0%, #FBBF24 100%)", startIso:"2026-11-16T00:00:00+03:00", endIso:"2026-11-20T23:59:59+03:00", dateLabel:"16 Kasım Pazartesi – 20 Kasım Cuma", shortDate:"16–20 Kasım 2026", durationLabel:"5 Okul Günü (Hafta sonlarıyla 9 gün)", schoolDaysOff:5, totalDaysOff:9, overlapBadge:"Hafta sonlarıyla toplam 9 gün", note:"İlk dönemin yorgunluğunu atma zamanı! 14–15 Kasım ve 21–22 Kasım hafta sonlarıyla birlikte 9 gün kesintisiz mola." },
+  { id:"yilbasi", shortName:"Yılbaşı", name:"Yılbaşı Tatili", category:"resmi", categoryLabel:"Resmî Tatil", icon:"sparkle", accent:"#8B5CF6", accentSoft:"rgba(139, 92, 246, 0.14)", gradient:"linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)", startIso:"2027-01-01T00:00:00+03:00", endIso:"2027-01-01T23:59:59+03:00", dateLabel:"1 Ocak 2027 Cuma", shortDate:"1 Ocak 2027", durationLabel:"1 Gün (Hafta sonuyla 3 gün)", schoolDaysOff:1, totalDaysOff:3, overlapBadge:"Cuma günü · 3 günlük hafta sonu", note:"1 Ocak 2027 Cuma gününe denk geliyor! Cumartesi ve Pazar ile birleşerek 3 günlük nefis bir yeni yıl molası sunuyor." },
+  { id:"somestr", shortName:"Sömestr", name:"Yarıyıl (Sömestr) Tatili", category:"okul", categoryLabel:"Okul Tatili", icon:"snowflake", accent:"#0EA5E9", accentSoft:"rgba(14, 165, 233, 0.14)", gradient:"linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)", startIso:"2027-01-25T00:00:00+03:00", endIso:"2027-02-05T23:59:59+03:00", dateLabel:"25 Ocak Pazartesi – 5 Şubat Cuma", shortDate:"25 Oca – 5 Şub 2027", durationLabel:"10 Okul Günü (Hafta sonlarıyla 16 gün)", schoolDaysOff:10, totalDaysOff:16, overlapBadge:"15 Tatil · Toplam 16 gün", note:"Birinci dönem karneleri sonrası iki haftalık büyük kış molası! Önündeki ve sonundaki hafta sonlarıyla tam 16 gün tatil." },
+  { id:"ara-tatil-2", shortName:"2. Ara Tatil", name:"İkinci Dönem Ara Tatili", category:"okul", categoryLabel:"Okul Tatili", icon:"blossom", accent:"#10B981", accentSoft:"rgba(16, 185, 129, 0.14)", gradient:"linear-gradient(135deg, #059669 0%, #34D399 100%)", startIso:"2027-03-08T00:00:00+03:00", endIso:"2027-03-12T23:59:59+03:00", dateLabel:"8 Mart Pazartesi – 12 Mart Cuma", shortDate:"8–12 Mart 2027", durationLabel:"5 Okul Günü (Hafta sonlarıyla 9 gün)", schoolDaysOff:5, totalDaysOff:9, overlapBadge:"Ramazan Bayramı ile aynı hafta", note:"8–12 Mart 2027 tarihleri arasında! Bu yıl Ramazan Bayramı da aynı haftaya denk geliyor; hafta sonlarıyla toplam 9 gün tatil." },
+  { id:"ramazan", shortName:"Ramazan", name:"Ramazan Bayramı", category:"resmi", categoryLabel:"Dinî Bayram", icon:"moon", accent:"#14B8A6", accentSoft:"rgba(20, 184, 166, 0.14)", gradient:"linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)", startIso:"2027-03-08T13:00:00+03:00", endIso:"2027-03-11T23:59:59+03:00", dateLabel:"8 Mart Pazartesi (Arife 13.00+) – 11 Mart Perşembe", shortDate:"8–11 Mart 2027", durationLabel:"3,5 Gün Bayram", schoolDaysOff:0, totalDaysOff:3.5, overlapBadge:"2. Ara Tatil ile aynı haftaya denk geliyor", note:"8 Mart 2027 Pazartesi arife (yarım gün) ve 9–11 Mart Salı–Perşembe bayram günleridir." },
+  { id:"23-nisan", shortName:"23 Nisan", name:"Ulusal Egemenlik ve Çocuk Bayramı", category:"resmi", categoryLabel:"Resmî Bayram", icon:"balloon", accent:"#EC4899", accentSoft:"rgba(236, 72, 153, 0.14)", gradient:"linear-gradient(135deg, #DB2777 0%, #F472B6 100%)", startIso:"2027-04-23T00:00:00+03:00", endIso:"2027-04-23T23:59:59+03:00", dateLabel:"23 Nisan 2027 Cuma", shortDate:"23 Nisan 2027", durationLabel:"1 Gün (Hafta sonuyla 3 gün)", schoolDaysOff:1, totalDaysOff:3, overlapBadge:"Cuma günü · 3 günlük hafta sonu", note:"23 Nisan 2027 Cuma günü kutlanır; hafta sonuyla birleşince 3 günlük neşeli bir bahar molası olur." },
+  { id:"1-mayis", shortName:"1 Mayıs", name:"Emek ve Dayanışma Günü", category:"resmi", categoryLabel:"Resmî Tatil", icon:"gear", accent:"#6366F1", accentSoft:"rgba(99, 102, 241, 0.14)", gradient:"linear-gradient(135deg, #4F46E5 0%, #818CF8 100%)", startIso:"2027-05-01T00:00:00+03:00", endIso:"2027-05-01T23:59:59+03:00", dateLabel:"1 Mayıs 2027 Cumartesi", shortDate:"1 Mayıs 2027", durationLabel:"1 Gün (Hafta Sonu)", schoolDaysOff:0, totalDaysOff:1, overlapBadge:"Hafta sonuna denk geliyor", note:"1 Mayıs 2027 tarihinde Cumartesi gününe (hafta sonuna) denk geliyor." },
+  { id:"kurban", shortName:"Kurban", name:"Kurban Bayramı", category:"resmi", categoryLabel:"Dinî Bayram", icon:"star", accent:"#F59E0B", accentSoft:"rgba(245, 158, 11, 0.15)", gradient:"linear-gradient(135deg, #D97706 0%, #FBBF24 100%)", startIso:"2027-05-15T13:00:00+03:00", endIso:"2027-05-19T23:59:59+03:00", dateLabel:"15 Mayıs Cumartesi (Arife 13.00+) – 19 Mayıs Çarşamba", shortDate:"15–19 Mayıs 2027", durationLabel:"4,5 Gün Bayram", schoolDaysOff:3, totalDaysOff:4.5, overlapBadge:"Son gün 19 Mayıs ile aynı güne denk geliyor", note:"15 Mayıs 2027 Cumartesi arife (yarım gün) ve 16–19 Mayıs Pazar–Çarşamba günleridir." },
+  { id:"19-mayis", shortName:"19 Mayıs", name:"Atatürk'ü Anma, Gençlik ve Spor Bayramı", category:"resmi", categoryLabel:"Resmî Bayram", icon:"torch", accent:"#E11D48", accentSoft:"rgba(225, 29, 72, 0.14)", gradient:"linear-gradient(135deg, #BE123C 0%, #FB7185 100%)", startIso:"2027-05-19T00:00:00+03:00", endIso:"2027-05-19T23:59:59+03:00", dateLabel:"19 Mayıs 2027 Çarşamba", shortDate:"19 Mayıs 2027", durationLabel:"1 Gün Resmî Bayram", schoolDaysOff:1, totalDaysOff:1, overlapBadge:"Kurban Bayramı'nın son günüyle aynı güne denk geliyor", note:"19 Mayıs 2027 Çarşamba günü, Kurban Bayramı'nın 4. (son) günüyle aynı güne denk geliyor." },
+  { id:"yaz-tatili", shortName:"Yaz Tatili", name:"Yaz Tatili (Karne Günü)", category:"yaz", categoryLabel:"Yaz Tatili", icon:"sun", accent:"#FF5F48", accentSoft:"rgba(255, 95, 72, 0.15)", gradient:"linear-gradient(135deg, #FF5F48 0%, #FF9F1C 100%)", startIso:"2027-06-25T00:00:00+03:00", endIso:"2027-09-12T23:59:59+03:00", dateLabel:"25 Haziran 2027 Cuma itibarıyla başlar", shortDate:"25 Haziran 2027", durationLabel:"Büyük Yaz Tatili", schoolDaysOff:55, totalDaysOff:80, overlapBadge:"Karne Günü · Okullar Kapanıyor!", note:"2026–2027 eğitim öğretim yılı 25 Haziran 2027 Cuma karne günüyle tamamlanıyor ve büyük yaz tatili başlıyor!" }
+];
+
+const MONTHS_TR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const DAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+let remoteData = { version: 1, deletedIds: [], overrides: {}, added: [], announcement: { enabled: false, level: "info", badge: "MEB DUYURUSU", title: "", message: "", dateLabel: "", linkUrl: "", linkText: "Detayı Gör" } };
+let currentSha = null;
+let editingTarget = null; // { mode: 'editBase'|'editAdded'|'new', id: '...' }
+
+function showStatus(msg, type) {
+  const el = document.getElementById("status");
+  el.textContent = msg;
+  el.className = "status-bar show " + (type || "info");
+}
+
+function saveCreds() {
+  localStorage.setItem("ts_adm_owner", document.getElementById("gh-owner").value.trim());
+  localStorage.setItem("ts_adm_repo", document.getElementById("gh-repo").value.trim());
+  localStorage.setItem("ts_adm_token", document.getElementById("gh-token").value.trim());
+}
+
+function loadCreds() {
+  if (localStorage.getItem("ts_adm_owner")) document.getElementById("gh-owner").value = localStorage.getItem("ts_adm_owner");
+  if (localStorage.getItem("ts_adm_repo")) document.getElementById("gh-repo").value = localStorage.getItem("ts_adm_repo");
+  if (localStorage.getItem("ts_adm_token")) document.getElementById("gh-token").value = localStorage.getItem("ts_adm_token");
+}
+
+function toLocalInput(iso) {
+  return iso ? iso.slice(0, 16) : "";
+}
+
+function fromLocalInput(val, isEnd) {
+  if (!val) return "";
+  return val + (isEnd ? ":59+03:00" : ":00+03:00");
+}
+
+function formatRangeLabels(startIso, endIso) {
+  const s = new Date(startIso);
+  const e = new Date(endIso);
+  const sLabel = `${s.getDate()} ${MONTHS_TR[s.getMonth()]} ${DAYS_TR[s.getDay()]}`;
+  const eLabel = `${e.getDate()} ${MONTHS_TR[e.getMonth()]} ${DAYS_TR[e.getDay()]}`;
+  const sameDay = s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth() && s.getDate() === e.getDate();
+  const dateLabel = sameDay ? `${sLabel} ${s.getFullYear()}` : `${sLabel} – ${eLabel}`;
+  const shortDate = sameDay ? `${s.getDate()} ${MONTHS_TR[s.getMonth()]} ${s.getFullYear()}` : `${s.getDate()} ${MONTHS_TR[s.getMonth()].slice(0,3)} – ${e.getDate()} ${MONTHS_TR[e.getMonth()].slice(0,3)} ${e.getFullYear()}`;
+  const days = Math.max(0.5, Math.round(((e - s) / 86400000) * 2) / 2);
+  return { dateLabel, shortDate, totalDaysOff: days, durationLabel: `${String(days).replace(".", ",")} Gün Tatil` };
+}
+
+function renderHolidays() {
+  const box = document.getElementById("holidays-container");
+  box.innerHTML = "";
+  const deleted = new Set(remoteData.deletedIds || []);
+  const overrides = remoteData.overrides || {};
+  const added = remoteData.added || [];
+
+  BASE_HOLIDAYS.forEach(base => {
+    const ov = overrides[base.id] || {};
+    const item = Object.assign({}, base, ov);
+    const isDel = deleted.has(base.id);
+    const isEd = Object.keys(ov).length > 0;
+    const div = document.createElement("div");
+    div.className = "holiday-item" + (isDel ? " deleted" : "");
+    div.innerHTML = `
+      <div>
+        <div class="holiday-title">${item.name}
+          ${isEd ? '<span class="pill edited">Düzenlendi</span>' : ''}
+          ${isDel ? '<span class="pill del">Silindi</span>' : ''}
+        </div>
+        <div class="holiday-meta">${item.shortDate} · ${item.durationLabel}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" type="button" onclick="openEditBase('${base.id}')">Süre / Düzenle</button>
+        ${isEd ? `<button class="btn-warn btn-sm" type="button" onclick="resetBase('${base.id}')">Sıfırla</button>` : ''}
+        <button class="${isDel ? 'btn-ok' : 'btn-danger'} btn-sm" type="button" onclick="toggleDeleteBase('${base.id}')">${isDel ? 'Geri Al' : 'Sil'}</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+
+  added.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.className = "holiday-item";
+    div.innerHTML = `
+      <div>
+        <div class="holiday-title">${item.name}<span class="pill custom">Yeni Eklendi</span></div>
+        <div class="holiday-meta">${item.shortDate} · ${item.durationLabel}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" type="button" onclick="openEditAdded(${idx})">Düzenle</button>
+        <button class="btn-danger btn-sm" type="button" onclick="removeAdded(${idx})">Kaldır</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function fillAnnouncementUI() {
+  const a = remoteData.announcement || {};
+  document.getElementById("ann-enabled").checked = !!a.enabled;
+  document.getElementById("ann-level").value = a.level || "info";
+  document.getElementById("ann-badge").value = a.badge || "MEB DUYURUSU";
+  document.getElementById("ann-date").value = a.dateLabel || "";
+  document.getElementById("ann-title").value = a.title || "";
+  document.getElementById("ann-link").value = a.linkUrl || "";
+  document.getElementById("ann-msg").value = a.message || "";
+}
+
+function readAnnouncementUI() {
+  remoteData.announcement = {
+    enabled: document.getElementById("ann-enabled").checked,
+    level: document.getElementById("ann-level").value,
+    badge: document.getElementById("ann-badge").value.trim() || "MEB DUYURUSU",
+    title: document.getElementById("ann-title").value.trim(),
+    message: document.getElementById("ann-msg").value.trim(),
+    dateLabel: document.getElementById("ann-date").value.trim(),
+    linkUrl: document.getElementById("ann-link").value.trim(),
+    linkText: "Detayı Gör"
+  };
+}
+
+function toggleDeleteBase(id) {
+  const arr = remoteData.deletedIds || [];
+  const idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+  remoteData.deletedIds = arr;
+  renderHolidays();
+}
+
+function resetBase(id) {
+  if (remoteData.overrides) delete remoteData.overrides[id];
+  renderHolidays();
+}
+
+function removeAdded(idx) {
+  remoteData.added.splice(idx, 1);
+  renderHolidays();
+}
+
+function openModalWith(item, title) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("m-name").value = item.name || "";
+  document.getElementById("m-short").value = item.shortName || "";
+  document.getElementById("m-cat").value = item.category || "okul";
+  document.getElementById("m-icon").value = item.icon || "sparkle";
+  document.getElementById("m-start").value = toLocalInput(item.startIso);
+  document.getElementById("m-end").value = toLocalInput(item.endIso);
+  document.getElementById("m-schooldays").value = item.schoolDaysOff != null ? item.schoolDaysOff : 1;
+  document.getElementById("m-overlap").value = item.overlapBadge || "";
+  document.getElementById("m-note").value = item.note || "";
+  document.getElementById("edit-modal").classList.add("open");
+}
+
+function openEditBase(id) {
+  const base = BASE_HOLIDAYS.find(x => x.id === id);
+  const ov = (remoteData.overrides && remoteData.overrides[id]) || {};
+  editingTarget = { mode: "editBase", id };
+  openModalWith(Object.assign({}, base, ov), "Tatili / Süresini Düzenle");
+}
+
+function openEditAdded(idx) {
+  editingTarget = { mode: "editAdded", idx };
+  openModalWith(remoteData.added[idx], "Eklenen Tatili Düzenle");
+}
+
+function openAddModal() {
+  editingTarget = { mode: "new" };
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  openModalWith({
+    name: "", shortName: "", category: "okul", icon: "snowflake",
+    startIso: `${y}-${m}-${d}T00:00:00+03:00`, endIso: `${y}-${m}-${d}T23:59:59+03:00`,
+    schoolDaysOff: 1, overlapBadge: "Yeni MEB / Valilik Tatili", note: ""
+  }, "Yeni Tatil Ekle");
+}
+
+function closeModal() {
+  document.getElementById("edit-modal").classList.remove("open");
+}
+
+function saveModal() {
+  const name = document.getElementById("m-name").value.trim();
+  const shortName = document.getElementById("m-short").value.trim() || name;
+  const cat = document.getElementById("m-cat").value;
+  const icon = document.getElementById("m-icon").value;
+  const startIso = fromLocalInput(document.getElementById("m-start").value, false);
+  const endIso = fromLocalInput(document.getElementById("m-end").value, true);
+  if (!name || !startIso || !endIso) { alert("Lütfen tatil adı ve tarihleri doldurun."); return; }
+
+  const lbls = formatRangeLabels(startIso, endIso);
+  const catLabel = cat === "okul" ? "Okul Tatili" : (cat === "yaz" ? "Yaz Tatili" : "Resmî / Dinî");
+  const sDays = parseFloat(document.getElementById("m-schooldays").value || "1");
+  const obj = {
+    shortName, name, category: cat, categoryLabel: catLabel, icon,
+    accent: "#0EA5E9", accentSoft: "rgba(14, 165, 233, 0.14)",
+    gradient: "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
+    startIso, endIso, dateLabel: lbls.dateLabel, shortDate: lbls.shortDate,
+    durationLabel: lbls.durationLabel, schoolDaysOff: isNaN(sDays) ? 1 : sDays,
+    totalDaysOff: lbls.totalDaysOff,
+    overlapBadge: document.getElementById("m-overlap").value.trim(),
+    note: document.getElementById("m-note").value.trim(),
+    tips: ["Güncel MEB duyurularını takip etmeyi unutma."]
+  };
+
+  if (editingTarget.mode === "editBase") {
+    if (!remoteData.overrides) remoteData.overrides = {};
+    remoteData.overrides[editingTarget.id] = obj;
+  } else if (editingTarget.mode === "editAdded") {
+    obj.id = remoteData.added[editingTarget.idx].id;
+    remoteData.added[editingTarget.idx] = obj;
+  } else {
+    obj.id = "custom-" + Date.now();
+    if (!remoteData.added) remoteData.added = [];
+    remoteData.added.push(obj);
+  }
+  closeModal();
+  renderHolidays();
+}
+
+async function loadFromGitHub() {
+  const owner = document.getElementById("gh-owner").value.trim();
+  const repo = document.getElementById("gh-repo").value.trim();
+  const token = document.getElementById("gh-token").value.trim();
+  showStatus("GitHub'dan takvim.json yükleniyor...", "info");
+  try {
+    const headers = { "Accept": "application/vnd.github+json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/takvim.json?t=${Date.now()}`, { headers });
+    if (res.status === 404) {
+      currentSha = null;
+      showStatus("Henüz takvim.json yok; Yayınla butonuna basınca otomatik oluşturulacak.", "info");
+      renderHolidays(); fillAnnouncementUI();
+      return;
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    currentSha = json.sha;
+    const raw = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ""))));
+    remoteData = JSON.parse(raw);
+    fillAnnouncementUI();
+    renderHolidays();
+    showStatus("Güncel takvim.json başarıyla yüklendi (Sürüm " + (remoteData.version || 1) + ").", "ok");
+  } catch (e) {
+    showStatus("Yükleme hatası: " + e.message, "err");
+  }
+}
+
+async function publishToGitHub() {
+  saveCreds();
+  const owner = document.getElementById("gh-owner").value.trim();
+  const repo = document.getElementById("gh-repo").value.trim();
+  const token = document.getElementById("gh-token").value.trim();
+  if (!token) { showStatus("Yayınlamak için GitHub Token girmeniz gerekiyor.", "err"); return; }
+
+  readAnnouncementUI();
+  remoteData.version = (remoteData.version || 0) + 1;
+  remoteData.updatedAt = new Date().toISOString();
+
+  showStatus("GitHub'a yayınlanıyor...", "info");
+  try {
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    const check = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/takvim.json?t=${Date.now()}`, { headers });
+    if (check.ok) {
+      const meta = await check.json();
+      currentSha = meta.sha;
+    }
+    const contentText = JSON.stringify(remoteData, null, 2);
+    const b64 = btoa(unescape(encodeURIComponent(contentText)));
+    const body = { message: "Update takvim.json v" + remoteData.version, content: b64 };
+    if (currentSha) body.sha = currentSha;
+
+    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/takvim.json`, {
+      method: "PUT", headers, body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      const errBody = await putRes.text();
+      throw new Error("HTTP " + putRes.status + " " + errBody);
+    }
+    const out = await putRes.json();
+    currentSha = out.content.sha;
+    showStatus("Başarıyla yayınlandı! (Sürüm " + remoteData.version + ") — 15–60 sn içinde tüm uygulamalarda görünecektir.", "ok");
+  } catch (e) {
+    showStatus("Yayınlama hatası: " + e.message, "err");
+  }
+}
+
+loadCreds();
+fillAnnouncementUI();
+renderHolidays();
+loadFromGitHub();
+</script>
+</body>
+</html>
