@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-10T16:35:20.674Z",
+  "version": 3,
+  "updatedAt": "2026-12-10T18:52:19.943Z",
   "latestApp": {
     "enabled": true,
     "versionCode": 4,
@@ -9,11 +9,11 @@
     "notes": "Yeni sürüm yayınlandı: Günlük tatil hatırlatma bildirimleri ve uygulama içi sürüm kontrolü eklendi."
   },
   "announcement": {
-    "enabled": false,
+    "enabled": true,
     "level": "info",
     "badge": "MEB DUYURUSU",
-    "title": "",
-    "message": "",
+    "title": "Kar Tatili",
+    "message": "haaaaaaaa",
     "dateLabel": "",
     "linkUrl": "",
     "linkText": "Detayı Gör"
