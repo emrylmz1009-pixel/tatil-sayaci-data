@@ -1,22 +1,32 @@
 {
-  "version": 3,
-  "updatedAt": "2026-12-10T18:52:19.943Z",
+  "version": 2,
+  "updatedAt": "2026-12-11T10:00:00+03:00",
   "latestApp": {
     "enabled": true,
-    "versionCode": 4,
-    "versionName": "1.3.0",
+    "versionCode": 5,
+    "versionName": "1.4.0",
     "downloadUrl": "",
-    "notes": "Yeni sürüm yayınlandı: Günlük tatil hatırlatma bildirimleri ve uygulama içi sürüm kontrolü eklendi."
+    "notes": "Yeni sürüm: günlük mesaj kartı, paylaş butonu, kendi sayaçların, sınav/yazılı sayacı ve genişletilmiş bildirimler."
   },
   "announcement": {
-    "enabled": true,
+    "enabled": false,
     "level": "info",
     "badge": "MEB DUYURUSU",
-    "title": "Kar Tatili",
-    "message": "haaaaaaaa",
+    "title": "",
+    "message": "",
     "dateLabel": "",
     "linkUrl": "",
     "linkText": "Detayı Gör"
+  },
+  "dailyMessage": {
+    "enabled": false,
+    "badge": "GÜNLÜK MESAJ",
+    "dateLabel": "",
+    "title": "",
+    "text": "",
+    "imageUrl": "",
+    "videoUrl": "",
+    "videoText": "Videoyu İzle"
   },
   "schoolYear": {
     "title": "2026–2027 Eğitim Öğretim Yılı",
@@ -27,29 +37,5 @@
   },
   "deletedIds": [],
   "overrides": {},
-  "added": [
-    {
-      "shortName": "Kar Tatili",
-      "name": "Kar Tatili",
-      "category": "okul",
-      "categoryLabel": "Okul Tatili",
-      "icon": "snowflake",
-      "accent": "#0EA5E9",
-      "accentSoft": "rgba(14, 165, 233, 0.14)",
-      "gradient": "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
-      "startIso": "2026-12-10T23:59:00+03:00",
-      "endIso": "2026-12-11T23:59:59+03:00",
-      "dateLabel": "10 Aralık Perşembe – 11 Aralık Cuma",
-      "shortDate": "10 Ara – 11 Ara 2026",
-      "durationLabel": "1 Gün Tatil",
-      "schoolDaysOff": 1,
-      "totalDaysOff": 1,
-      "overlapBadge": "Yeni MEB / Valilik Tatili",
-      "note": "",
-      "tips": [
-        "Güncel MEB duyurularını takip etmeyi unutma."
-      ],
-      "id": "custom-1796920516778"
-    }
-  ]
+  "added": []
 }

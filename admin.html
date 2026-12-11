@@ -169,6 +169,42 @@
     </label>
   </div>
 
+  <!-- Günlük Mesaj -->
+  <div class="card">
+    <h2>
+      <span>Günlük Mesaj (Sayaç Ekranı Kartı)</span>
+    </h2>
+    <div class="switch-row">
+      <input type="checkbox" id="daily-enabled" />
+      <span>Günlük mesaj kartını uygulamada göster</span>
+    </div>
+    <div class="grid-3" style="margin-top:8px;">
+      <label>Rozet Metni
+        <input id="daily-badge" value="GÜNLÜK MESAJ" placeholder="GÜNLÜK MESAJ" />
+      </label>
+      <label>Tarih / Saat Etiketi (isteğe bağlı)
+        <input id="daily-date" placeholder="Örn. 11 Aralık 2026 · Cuma" />
+      </label>
+      <label>Video Buton Metni
+        <input id="daily-video-text" value="Videoyu İzle" placeholder="Videoyu İzle" />
+      </label>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <label>Başlık
+        <input id="daily-title" placeholder="Örn. Bugünün mesajı" />
+      </label>
+      <label>Görsel Linki (isteğe bağlı)
+        <input id="daily-image" placeholder="https://.../gorsel.jpg" />
+      </label>
+    </div>
+    <label style="margin-top:10px;">Video Linki (YouTube / MP4 — isteğe bağlı)
+      <input id="daily-video" placeholder="https://www.youtube.com/watch?v=..." />
+    </label>
+    <label style="margin-top:10px;">Mesaj Metni
+      <textarea id="daily-text" placeholder="Öğrencilere gösterilecek günlük mesaj..."></textarea>
+    </label>
+  </div>
+
   <!-- Uygulama Güncelleme Bildirimi (Uptodown) -->
   <div class="card">
     <h2>Uygulama Güncelleme Bildirimi (APK / Uptodown)</h2>
@@ -178,10 +214,10 @@
     </div>
     <div class="grid-3" style="margin-top:8px;">
       <label>Son Sürüm Kodu (versionCode)
-        <input id="upd-code" type="number" min="1" value="4" />
+        <input id="upd-code" type="number" min="1" value="5" />
       </label>
       <label>Sürüm Adı (versionName)
-        <input id="upd-name" placeholder="1.3.0" value="1.3.0" />
+        <input id="upd-name" placeholder="1.4.0" value="1.4.0" />
       </label>
       <label>İndirme Linki (Uptodown URL)
         <input id="upd-url" placeholder="https://kac-gun-kaldi.en.uptodown.com/android" />
@@ -281,7 +317,14 @@ const BASE_HOLIDAYS = [
 
 const MONTHS_TR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const DAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-let remoteData = { version: 1, deletedIds: [], overrides: {}, added: [], announcement: { enabled: false, level: "info", badge: "MEB DUYURUSU", title: "", message: "", dateLabel: "", linkUrl: "", linkText: "Detayı Gör" } };
+let remoteData = {
+  version: 1,
+  deletedIds: [],
+  overrides: {},
+  added: [],
+  announcement: { enabled: false, level: "info", badge: "MEB DUYURUSU", title: "", message: "", dateLabel: "", linkUrl: "", linkText: "Detayı Gör" },
+  dailyMessage: { enabled: false, badge: "GÜNLÜK MESAJ", dateLabel: "", title: "", text: "", imageUrl: "", videoUrl: "", videoText: "Videoyu İzle" }
+};
 let currentSha = null;
 let editingTarget = null; // { mode: 'editBase'|'editAdded'|'new', id: '...' }
 
@@ -382,10 +425,20 @@ function fillAnnouncementUI() {
   document.getElementById("ann-link").value = a.linkUrl || "";
   document.getElementById("ann-msg").value = a.message || "";
 
+  const dm = remoteData.dailyMessage || {};
+  document.getElementById("daily-enabled").checked = !!dm.enabled;
+  document.getElementById("daily-badge").value = dm.badge || "GÜNLÜK MESAJ";
+  document.getElementById("daily-date").value = dm.dateLabel || "";
+  document.getElementById("daily-title").value = dm.title || "";
+  document.getElementById("daily-text").value = dm.text || "";
+  document.getElementById("daily-image").value = dm.imageUrl || "";
+  document.getElementById("daily-video").value = dm.videoUrl || "";
+  document.getElementById("daily-video-text").value = dm.videoText || "Videoyu İzle";
+
   const u = remoteData.latestApp || {};
   document.getElementById("upd-enabled").checked = u.enabled !== false;
-  document.getElementById("upd-code").value = u.versionCode || 4;
-  document.getElementById("upd-name").value = u.versionName || "1.3.0";
+  document.getElementById("upd-code").value = u.versionCode || 5;
+  document.getElementById("upd-name").value = u.versionName || "1.4.0";
   document.getElementById("upd-url").value = u.downloadUrl || "";
   document.getElementById("upd-notes").value = u.notes || "";
 }
@@ -402,11 +455,22 @@ function readAnnouncementUI() {
     linkText: "Detayı Gör"
   };
 
-  const vc = parseInt(document.getElementById("upd-code").value || "4", 10);
+  remoteData.dailyMessage = {
+    enabled: document.getElementById("daily-enabled").checked,
+    badge: document.getElementById("daily-badge").value.trim() || "GÜNLÜK MESAJ",
+    dateLabel: document.getElementById("daily-date").value.trim(),
+    title: document.getElementById("daily-title").value.trim(),
+    text: document.getElementById("daily-text").value.trim(),
+    imageUrl: document.getElementById("daily-image").value.trim(),
+    videoUrl: document.getElementById("daily-video").value.trim(),
+    videoText: document.getElementById("daily-video-text").value.trim() || "Videoyu İzle"
+  };
+
+  const vc = parseInt(document.getElementById("upd-code").value || "5", 10);
   remoteData.latestApp = {
     enabled: document.getElementById("upd-enabled").checked,
-    versionCode: isNaN(vc) ? 4 : vc,
-    versionName: document.getElementById("upd-name").value.trim() || "1.3.0",
+    versionCode: isNaN(vc) ? 5 : vc,
+    versionName: document.getElementById("upd-name").value.trim() || "1.4.0",
     downloadUrl: document.getElementById("upd-url").value.trim(),
     notes: document.getElementById("upd-notes").value.trim()
   };
