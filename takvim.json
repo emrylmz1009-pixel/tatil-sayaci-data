@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-11T10:00:00+03:00",
+  "version": 3,
+  "updatedAt": "2026-12-11T07:19:49.285Z",
   "latestApp": {
     "enabled": true,
     "versionCode": 5,
@@ -22,8 +22,8 @@
     "enabled": false,
     "badge": "GÜNLÜK MESAJ",
     "dateLabel": "",
-    "title": "",
-    "text": "",
+    "title": "MEsaj",
+    "text": "merhaba gençler",
     "imageUrl": "",
     "videoUrl": "",
     "videoText": "Videoyu İzle"
